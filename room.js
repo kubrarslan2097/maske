@@ -2,7 +2,12 @@
    Her telefon odadaki kendi kaydını "retained" mesaj olarak yazar; bağlantısı kopunca
    sunucu "son vasiyet" mesajıyla kaydı siler. Kart ve gizli bilgiler zaten uçtan uca şifreli. */
 (function () {
-  const BROKERS = ["wss://broker.emqx.io:8084/mqtt", "wss://broker.hivemq.com:8884/mqtt", "wss://test.mosquitto.org:8081/mqtt"];
+  // Önce standart 443 portundaki sunucu (çoğu ağda açık), sonra yedekler.
+  const BROKERS = [
+    ["wss://public.cloud.shiftr.io", { username: "public", password: "public" }],
+    ["wss://broker.emqx.io:8084/mqtt", {}],
+    ["wss://broker.hivemq.com:8884/mqtt", {}]
+  ];
   const PREFIX = "maske-oyun-tr/v1/";
   const HEARTBEAT = 15000, STALE = 50000;
 
@@ -45,8 +50,8 @@
         }
       };
       function start() {
-        const url = BROKERS[bi];
-        const c = mqtt.connect(url, {
+        const [url, auth] = BROKERS[bi];
+        const c = mqtt.connect(url, { ...auth,
           clientId: "mk_" + key, clean: true, keepalive: 20, reconnectPeriod: 2000, connectTimeout: 7000, protocolVersion: 4,
           will: { topic, payload: "", qos: 1, retain: true }
         });
