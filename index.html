@@ -97,10 +97,10 @@ details ol{margin:0;padding-inline-start:20px;color:var(--mute)}
 .qr{display:grid;place-items:center;margin:0 auto;padding:10px;background:#f6ead7;border-radius:14px;width:max-content}
 .qr:empty{display:none}
 </style>
-<script src="mqtt.min.js"></script>
-<script src="qrcode.min.js"></script>
-<script src="room.js"></script>
-<script src="engine.js"></script>
+<script src="mqtt.min.js?v=4"></script>
+<script src="qrcode.min.js?v=4"></script>
+<script src="room.js?v=4"></script>
+<script src="engine.js?v=4"></script>
 <script>
 {
 const app = document.getElementById("app");
@@ -258,7 +258,7 @@ function roleFor(G, id) {
   return c || null;
 }
 async function enterRoom(code, asHost) {
-  S.code = code; S.host = asHost; S.mode = "online"; S.err = "";
+  S.code = code; S.host = asHost; S.mode = "online"; S.err = ""; S.conn = false;
   render();
   try { await initKeys(); S.room = await roomApi.join("maske-" + code.toLowerCase()); }
   catch (e) { S.room = null; S.mode = "home"; S.err = "Oda sunucusuna bağlanılamadı. İnternetini kontrol edip tekrar dene."; render(); return; }
@@ -455,6 +455,7 @@ function vFinal(G) {
 function vGame() {
   const G = curG();
   if (!G) return vBar(null) + `<div class="center stack" style="padding-top:10vh">${MINI}<p class="mute">${S.room ? "Oda kurucusu bekleniyor… Kod doğru mu? Kurucu sayfayı açık tutmalı." : "Odaya bağlanılıyor…"}</p></div>`;
+  if (G.ph === "lobby" && !S.room) return vBar(G) + `<div class="center stack" style="padding-top:10vh">${MINI}<p class="mute">Oda sunucusuna bağlanılıyor…</p></div>`;
   if (G.ph === "lobby") return vBar(G) + (S.host || hostPeer() ? vLobby() : `<div class="center stack" style="padding-top:10vh">${MINI}<p class="mute">Oda kurucusu bekleniyor…</p></div>`);
   const I = inputs();
   if (S.mode === "online" && !G.pl.some(p => p.id === S.pid)) return vBar(G) + `<div class="panel center">Oyun sürüyor. Bu el bitince kurucu seni oyuna ekleyecek.</div>${scoreList(G)}`;
