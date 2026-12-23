@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Maske</title>
+<meta name="description" content="Maske: arkadaşlarla aynı odada, herkes kendi telefonundan oynanan blöf ve kelime oyunu.">
+<meta name="theme-color" content="#1c0b22">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 60%22%3E%3Cpath d=%22M50 22C40 10 18 8 4 16c-4 12 4 28 20 30 12 1 20-4 26-9 6 5 14 10 26 9 16-2 24-18 20-30C82 8 60 10 50 22z%22 fill=%22%23e9c46a%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#1c0b22;--bg2:#2a1131;--card:#3a1844;--line:#5a2d66;--ink:#f6ead7;--mute:#c8b0c4;--gold:#e9c46a;--gold2:#b8862f;--acc:#3fd0b6;--red:#ff6b6b}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(120% 70% at 50% 0%,#3b1546 0%,var(--bg) 60%) fixed,var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+h1,h2,.serif{font-family:Cinzel,Georgia,serif;font-weight:800;line-height:1.05;margin:0}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{max-width:520px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;padding:16px 18px 28px;gap:16px}
+.bar{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mute)}
+.bar b{color:var(--gold);letter-spacing:.08em;font-family:Cinzel,serif}
+.bar .sp{flex:1}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--acc);display:inline-block}
+.dot.off{background:var(--red)}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:54px;border-radius:16px;border:0;background:linear-gradient(180deg,#f3d48a,var(--gold) 55%,var(--gold2));color:#2a0f2f;font-weight:800;font-size:18px;cursor:pointer;box-shadow:0 4px 0 #7a5418;touch-action:manipulation}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 #7a5418}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line);box-shadow:none}
+.btn.teal{background:var(--acc);color:#0d2b26;box-shadow:0 4px 0 #1f7f6f}
+.btn.sm{min-height:44px;font-size:15px;border-radius:12px}
+.link{background:none;border:0;color:var(--mute);text-decoration:underline;min-height:44px;cursor:pointer;font-size:15px}
+.in{width:100%;min-height:54px;border-radius:14px;border:2px solid var(--line);background:var(--bg2);padding:0 16px;font-size:18px}
+.in:focus{border-color:var(--gold);outline:none}
+.code{letter-spacing:.3em;text-transform:uppercase;text-align:center;font-family:Cinzel,serif;font-weight:800}
+.row{display:flex;gap:10px}
+.row>*{flex:1}
+.panel{background:rgba(58,24,68,.75);border:1px solid var(--line);border-radius:20px;padding:16px}
+.mute{color:var(--mute)}
+.small{font-size:14px}
+.center{text-align:center}
+.err{color:var(--red);font-weight:700}
+.stack{display:flex;flex-direction:column;gap:12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:8px 12px;border-radius:999px;background:var(--bg2);border:1px solid var(--line);font-weight:700;font-size:15px}
+.chip.on{background:var(--gold);color:#2a0f2f;border-color:var(--gold)}
+.chip.ok{border-color:var(--acc);color:var(--acc)}
+.chip.me::after{content:" (sen)";font-weight:500;opacity:.8}
+</style>
+<main id="app"><p class="mute center">Yükleniyor…</p></main>
+
+<style>
+.hero{display:grid;place-items:center;gap:6px;padding-top:8px}
+.hero svg{width:min(88%,360px);height:auto;filter:drop-shadow(0 10px 30px rgba(233,196,106,.25))}
+.hero h1{font-size:52px;color:var(--gold);letter-spacing:.06em}
+.hero p{margin:0;color:var(--mute);font-size:17px}
+.card{position:relative;margin:0 auto;width:min(100%,330px);aspect-ratio:3/4;border-radius:22px;border:3px solid var(--gold);background:linear-gradient(160deg,#4a1d57,#28102f);display:grid;place-items:center;text-align:center;padding:20px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;cursor:pointer;box-shadow:0 18px 40px rgba(0,0,0,.45),inset 0 0 0 8px rgba(233,196,106,.12)}
+.card .face,.card .back{grid-area:1/1;display:grid;gap:10px;place-items:center;transition:opacity .15s}
+.card .face{opacity:0}
+.card.open .face{opacity:1}.card.open .back{opacity:0}
+.card .w{font-family:Cinzel,serif;font-weight:800;font-size:clamp(28px,9vw,42px);line-height:1.1;color:var(--ink)}
+.card .k{font-size:14px;color:var(--mute)}
+.card.mk{border-color:var(--red)}
+.card svg{width:70%}
+.big{font-size:clamp(30px,10vw,44px);color:var(--gold)}
+.list{display:flex;flex-direction:column;gap:8px}
+.opt{display:flex;justify-content:space-between;align-items:center;min-height:56px;padding:0 18px;border-radius:14px;border:2px solid var(--line);background:var(--bg2);font-weight:800;font-size:18px;cursor:pointer;width:100%;text-align:left}
+.opt.on{border-color:var(--gold);background:#4a2a20;color:var(--gold)}
+.timer{height:8px;border-radius:8px;background:var(--bg2);overflow:hidden}
+.timer i{display:block;height:100%;background:var(--acc);width:100%;transition:width .5s linear}
+.score{display:flex;justify-content:space-between;padding:10px 4px;border-bottom:1px solid var(--line);font-weight:700}
+.score:last-child{border:0}
+.score .d{color:var(--acc);margin-inline-start:8px;font-size:14px}
+.trophy{font-size:15px;color:var(--mute)}
+details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--gold);font-weight:800}
+details ol{margin:0;padding-inline-start:20px;color:var(--mute)}
+</style>
+
+<style>
+.mini{width:110px;margin:0 auto;display:block}
+.card .k.hint{animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.45;transform:scale(.97)}}
+.chip.off{opacity:.45;text-decoration:line-through}
+.wait{font-size:14px;color:var(--mute);text-align:center;margin:0}
+.wait b{color:var(--ink)}
+.secs{font-family:Cinzel,serif;font-weight:800;color:var(--acc);white-space:nowrap}
+.mgr{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.mgr:last-child{border:0}
+.mgr button{min-height:40px}
+.qr{display:grid;place-items:center;margin:0 auto;padding:10px;background:#f6ead7;border-radius:14px;width:max-content}
+.qr:empty{display:none}
+</style>
+<script src="mqtt.min.js"></script>
+<script src="qrcode.min.js"></script>
+<script src="room.js"></script>
+<script src="engine.js"></script>
+<script>
+{
+const app = document.getElementById("app");
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const rand = () => { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] / 4294967296; };
+const newId = () => ME.rid(rand);
+const ALPHA = "ABCDEFGHJKLMNPRSTUVYZ";
+const newCode = () => Array.from({ length: 4 }, () => ALPHA[Math.floor(rand() * ALPHA.length)]).join("");
+const LS = "maske.v2";
+const load = () => { try { return JSON.parse(localStorage.getItem(LS)) || {}; } catch (e) { return {}; } };
+const store = o => { try { localStorage.setItem(LS, JSON.stringify(o)); } catch (e) {} };
+const vibrate = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} };
+
+const MASK = `<svg viewBox="0 0 300 170" aria-hidden="true"><defs><linearGradient id="gg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6dc96"/><stop offset=".55" stop-color="#e9c46a"/><stop offset="1" stop-color="#a87526"/></linearGradient></defs>
+<g fill="none" stroke-linecap="round" stroke-width="5"><path d="M70 58 C50 20 60 0 88 2" stroke="#3fd0b6"/><path d="M84 52 C78 22 92 8 112 10" stroke="#e9c46a"/><path d="M58 64 C30 40 26 18 40 8" stroke="#e9c46a"/><path d="M230 58 C250 20 240 0 212 2" stroke="#3fd0b6"/><path d="M216 52 C222 22 208 8 188 10" stroke="#e9c46a"/><path d="M242 64 C270 40 274 18 260 8" stroke="#e9c46a"/></g>
+<path d="M150 70 C122 42 62 34 20 54 C8 86 30 128 74 132 C106 135 128 120 150 108 C172 120 194 135 226 132 C270 128 292 86 280 54 C238 34 178 42 150 70 Z" fill="url(#gg)" stroke="#7a5418" stroke-width="3"/>
+<ellipse cx="96" cy="86" rx="31" ry="17" transform="rotate(-9 96 86)" fill="#1c0b22"/><ellipse cx="204" cy="86" rx="31" ry="17" transform="rotate(9 204 86)" fill="#1c0b22"/>
+<path d="M150 74 l8 14 -8 12 -8 -12z" fill="#3fd0b6"/><circle cx="40" cy="70" r="4" fill="#3fd0b6"/><circle cx="260" cy="70" r="4" fill="#3fd0b6"/></svg>`;
+const MINI = `<span class="mini">${MASK}</span>`;
+
+const S = { mode: "home", name: "", pid: null, code: "", host: false, G: null, H: null, lastG: null, room: null, my: {}, LI: {}, gate: null, err: "", conn: true, exitAsk: false, localNames: [] };
+let roomApi = null, roomState = "pending", lastHtml = "", hostMissingSince = 0, taking = false;
+
+/* ---------- uçtan uca şifreleme (ECDH P-256 + AES-GCM): her oyuncu sadece kendi kartını açabilir ---------- */
+const b64 = u8 => { let s = ""; u8.forEach(c => { s += String.fromCharCode(c); }); return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); };
+const unb64 = s => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((s.length + 3) % 4)), c => c.charCodeAt(0));
+const CK = { priv: null, pub: "" }, shared = new Map(), roleCache = {};
+async function initKeys() {
+  if (CK.priv) return;
+  try {
+    const sv = JSON.parse(localStorage.getItem("maske.k") || "null");
+    if (sv && sv.d && sv.p) { CK.priv = await crypto.subtle.importKey("jwk", sv.d, { name: "ECDH", namedCurve: "P-256" }, false, ["deriveKey"]); CK.pub = sv.p; return; }
+  } catch (e) {}
+  const kp = await crypto.subtle.generateKey({ name: "ECDH", namedCurve: "P-256" }, true, ["deriveKey"]);
+  const d = await crypto.subtle.exportKey("jwk", kp.privateKey), p = await crypto.subtle.exportKey("jwk", kp.publicKey);
+  CK.priv = kp.privateKey; CK.pub = p.x + "." + p.y;
+  try { localStorage.setItem("maske.k", JSON.stringify({ d, p: CK.pub })); } catch (e) {}
+}
+async function skey(pub) {
+  if (shared.has(pub)) return shared.get(pub);
+  const [x, y] = String(pub).split(".");
+  const pk = await crypto.subtle.importKey("jwk", { kty: "EC", crv: "P-256", x, y, ext: true }, { name: "ECDH", namedCurve: "P-256" }, false, []);
+  const k = await crypto.subtle.deriveKey({ name: "ECDH", public: pk }, CK.priv, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+  shared.set(pub, k); return k;
+}
+async function seal(pub, txt) {
+  const k = await skey(pub), iv = crypto.getRandomValues(new Uint8Array(12));
+  return b64(iv) + "." + b64(new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, k, new TextEncoder().encode(txt))));
+}
+async function unseal(pub, data) {
+  const [i, c] = String(data).split("."), k = await skey(pub);
+  return new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: unb64(i) }, k, unb64(c)));
+}
+
+/* ---------- kayıt ---------- */
+function save() {
+  if (S.mode === "online") store({ code: S.code, pid: S.pid, name: S.name, host: S.host, my: S.my, G: S.host ? S.G : null, H: S.host ? S.H : null, lastG: S.host ? null : S.lastG, t: Date.now() });
+  else store({ name: S.name, t: Date.now() });
+}
+
+/* ---------- oda ---------- */
+const peers = () => { if (!S.room) return []; try { return S.room.peers().filter(p => p.presence && p.presence.app === "maske" && p.presence.pid); } catch (e) { return []; } };
+const hostPeer = () => peers().filter(p => p.presence.host && p.presence.g && !p.sameTab).sort((a, b) => (b.presence.g.ep || 0) - (a.presence.g.ep || 0))[0] || null;
+const onlineIds = () => new Set(peers().map(p => p.presence.pid));
+const pubOf = id => id === S.pid ? CK.pub : (peers().find(p => p.presence.pid === id && p.presence.k)?.presence.k || null);
+function curG() {
+  if (S.host) return S.G;
+  const hp = hostPeer();
+  if (hp) { S.lastG = hp.presence.g; return S.lastG; }
+  return S.mode === "online" ? S.lastG : null;
+}
+function inputs() {
+  if (S.mode === "local") return S.LI;
+  const I = {};
+  peers().forEach(p => { I[p.presence.pid] = p.presence; });
+  I[S.pid] = Object.assign({}, I[S.pid], S.my);
+  return I;
+}
+function pushPresence() {
+  if (!S.room) return;
+  S.room.presence({ app: "maske", pid: S.pid, n: S.name, k: CK.pub || null, host: S.host ? 1 : null, g: S.host && S.G ? JSON.parse(JSON.stringify(S.G)) : null,
+    seen: S.my.seen ?? null, done: S.my.done ?? null, bw: S.my.bw ?? null, pick: S.my.pick ?? null, lock: S.my.lock ?? null, guess: S.my.guess ?? null }).catch(() => {});
+}
+function commit() { if (S.mode === "online") { pushPresence(); save(); ensureSeals(); } render(); }
+function hostStep() {
+  if (!S.host || !S.G) return false;
+  if (ME.step(S.G, S.H, inputs(), Date.now())) { commit(); return true; }
+  return false;
+}
+/* Kurucu: her oyuncunun kartını onun anahtarıyla şifreler; gizli bilgiyi (kelime, Maskeli, sıra) yedek oyuncuya şifreli bırakır. */
+let sealing = false, sealAgain = false, lastHxSig = "";
+async function ensureSeals() {
+  if (sealing) { sealAgain = true; return; }
+  sealing = true;
+  try {
+    do {
+      sealAgain = false;
+      const G = S.G, H = S.H;
+      if (!S.host || S.mode !== "online" || !G || !H || G.ph === "lobby" || G.ph === "final") break;
+      const hand = ME.hk(G); let ch = false;
+      if (G.rp !== CK.pub && G.pl.some(p => !G.roles[p.id] && pubOf(p.id))) { G.roles = {}; }
+      if (!Object.keys(G.roles).length) G.rp = CK.pub;
+      if (G.rp === CK.pub) for (const p of G.pl) {
+        if (G.roles[p.id]) continue;
+        const pk = pubOf(p.id); if (!pk) continue;
+        const v = await seal(pk, ME.plainRole(H, p.id));
+        if (S.G !== G || ME.hk(G) !== hand) { sealAgain = true; break; }
+        G.roles[p.id] = v; ch = true;
+      }
+      const bk = G.pl.find(p => p.id !== S.pid && p.id !== H.mk && pubOf(p.id))?.id || null;
+      const hj = JSON.stringify({ q: H.q, u: H.u, mk: H.mk, w: H.w });
+      const sig = hj + "|" + bk + "|" + CK.pub;
+      if (sig !== lastHxSig) {
+        const hx = bk ? await seal(pubOf(bk), hj) : null;
+        if (S.G === G) { G.bk = bk; G.hx = hx; G.xp = CK.pub; lastHxSig = sig; ch = true; }
+      }
+      if (ch) { pushPresence(); save(); render(); }
+    } while (sealAgain);
+  } catch (e) { console.warn("seal", e); } finally { sealing = false; }
+}
+async function takeover() {
+  if (taking || !S.lastG || !S.lastG.hx) return;
+  taking = true;
+  try {
+    const g = JSON.parse(JSON.stringify(S.lastG));
+    const H = JSON.parse(await unseal(g.xp, g.hx));
+    g.ep = (g.ep || 0) + 1;
+    Object.assign(S, { G: g, H, host: true }); lastHxSig = ""; hostMissingSince = 0;
+    commit();
+  } catch (e) { console.warn("takeover", e); } finally { taking = false; }
+}
+function watchHost() {
+  if (S.mode !== "online" || !S.room) return;
+  if (S.host) {
+    const other = peers().find(p => !p.sameTab && p.presence.host && p.presence.g && S.G && p.presence.g.gid === S.G.gid && (p.presence.g.ep || 0) > (S.G.ep || 0));
+    if (other) { Object.assign(S, { host: false, G: null, H: null, lastG: other.presence.g }); pushPresence(); save(); }
+    return;
+  }
+  const g = S.lastG;
+  if (hostPeer() || !g || g.ph === "lobby" || g.ph === "final") { hostMissingSince = 0; return; }
+  if (!hostMissingSince) hostMissingSince = Date.now();
+  if (Date.now() - hostMissingSince > 10000 && g.bk === S.pid) takeover();
+}
+async function decryptMine(G) {
+  const key = ME.hk(G) + "|" + G.rp;
+  if (roleCache[ME.hk(G)] || roleCache["busy" + key] || !G.roles || !G.roles[S.pid] || !G.rp) return;
+  roleCache["busy" + key] = 1;
+  try { const r = await unseal(G.rp, G.roles[S.pid]); roleCache[ME.hk(G)] = r === "#" ? { mk: true } : { mk: false, word: r }; render(); }
+  catch (e) { console.warn("unseal", e); }
+}
+function roleFor(G, id) {
+  if (S.host && S.H) { const r = ME.plainRole(S.H, id); return r === "#" ? { mk: true } : { mk: false, word: r }; }
+  const c = roleCache[ME.hk(G)];
+  if (!c) decryptMine(G);
+  return c || null;
+}
+async function enterRoom(code, asHost) {
+  S.code = code; S.host = asHost; S.mode = "online"; S.err = "";
+  render();
+  try { await initKeys(); S.room = await roomApi.join("maske-" + code.toLowerCase()); }
+  catch (e) { S.room = null; S.mode = "home"; S.err = "Oda sunucusuna bağlanılamadı. İnternetini kontrol edip tekrar dene."; render(); return; }
+  S.room.onPeers(() => { watchHost(); if (S.host) { hostStep(); ensureSeals(); } render(); }, () => { S.conn = false; render(); });
+  S.room.onConnection(c => { S.conn = c; render(); });
+  try { location.hash = code.toLowerCase(); } catch (e) {}
+  pushPresence(); save(); ensureSeals(); render();
+}
+async function leaveRoom() {
+  try { await S.room?.leave(); } catch (e) {}
+  Object.assign(S, { mode: "home", room: null, G: null, H: null, lastG: null, host: false, my: {}, code: "", exitAsk: false, gate: null, LI: {} });
+  store({ name: S.name, t: Date.now() });
+  try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
+  render();
+}
+function mergeNew() {
+  if (S.mode !== "online" || !S.G) return;
+  peers().forEach(p => { if (p.presence.k) ME.addPlayer(S.G, S.H, { id: p.presence.pid, n: p.presence.n }); });
+}
+
+/* ---------- girdiler ---------- */
+function setIn(pid, patch) {
+  if (S.mode === "local") { S.LI[pid] = Object.assign(S.LI[pid] || {}, patch); if (!hostStep()) render(); return; }
+  Object.assign(S.my, patch); pushPresence(); save();
+  if (!hostStep()) render();
+}
+function localActor(G) {
+  const I = S.LI, k = ME.hk(G);
+  if (G.ph === "reveal") return G.pl.find(p => (I[p.id] || {}).seen !== k)?.id;
+  if (G.ph === "guess") return G.acc;
+  return null;
+}
+const nm = (G, id) => esc(G.pl.find(p => p.id === id)?.n || "?");
+/* Türkçe yönelme eki: Ali'ye, Can'a, Mehmet'e */
+function dat(name) {
+  const n = String(name || ""), v = (n.toLocaleLowerCase("tr").match(/[aeıioöuü](?=[^aeıioöuü]*$)/) || ["e"])[0];
+  const back = "aıou".includes(v), endsV = /[aeıioöuü]$/i.test(n.toLocaleLowerCase("tr"));
+  return n + "'" + (endsV ? "y" : "") + (back ? "a" : "e");
+}
+function waiting(G, I, test) {
+  const on = onlineIds();
+  const left = G.pl.filter(p => !test(I[p.id] || {}));
+  if (!left.length) return "";
+  return `<p class="wait">Bekleniyor: ${left.map(p => `<b>${esc(p.n)}</b>${S.mode === "online" && !on.has(p.id) ? " (bağlantısı yok)" : ""}`).join(", ")}</p>`;
+}
+
+/* ---------- ekranlar ---------- */
+function vHome() {
+  const sv = load();
+  const canResume = sv.code && sv.pid && Date.now() - (sv.t || 0) < 6 * 3600e3;
+  const hashCode = (location.hash || "").slice(1).toUpperCase().replace(/[^A-Z]/g, "").slice(0, 4);
+  const roomMsg = roomState === "pending" ? `<p class="small mute center">Oda bağlantısı hazırlanıyor…</p>`
+    : roomState === "none" ? `<div class="panel small"><b>Oda bağlantısı kurulamadı.</b><br><span class="mute">İnternet bağlantını kontrol edip sayfayı yenile. Bu sırada tek telefonla oynayabilirsiniz.</span></div>` : "";
+  const dis = roomState !== "ok" ? "disabled" : "";
+  return `<section class="hero">${MASK}<h1>Maske</h1><p>Aranızdaki sahtekârı bulun.</p></section>
+  <div class="stack">
+    ${canResume ? `<button class="btn teal" data-a="resume">Oyuna dön · ${esc(sv.code)}</button>` : ""}
+    <input class="in" id="nm" maxlength="14" placeholder="Adın" autocomplete="nickname" value="${esc(S.name || sv.name || "")}">
+    <button class="btn" data-a="create" ${dis}>Oda kur</button>
+    <div class="row"><input class="in code" id="cd" maxlength="4" placeholder="KOD" autocapitalize="characters" value="${esc(hashCode)}"><button class="btn ghost" data-a="join" ${dis}>Katıl</button></div>
+    ${S.err ? `<p class="err center">${S.err}</p>` : ""}
+    ${roomMsg}
+    <button class="link" data-a="localsetup">Tek telefonda oyna</button>
+    <details class="panel"><summary>Nasıl oynanır?</summary><ol>
+      <li>Biri oda kurar, diğerleri 4 harfli kodla kendi telefonundan katılır (3–8 kişi).</li>
+      <li>Herkes kartını basılı tutup gizli kelimeyi görür. Bir kişi kelimeyi görmez: o <b>Maskeli</b>. Maskeli hiçbir zaman ilk konuşan olmaz.</li>
+      <li>Sırayla, sesli olarak kelimeyi çağrıştıran tek kelime söylersiniz. Biri "Sıradaki"ye basar ya da 30 saniye dolunca sıra geçer. 3 tur.</li>
+      <li>Tur aralarında 8 saniye içinde çoğunluk isterse erken karara geçilir. Sonunda konuşup <b>ortak kararla tek bir kişiyi</b> işaretlersiniz.</li>
+      <li>Maskeli yakalanırsa kelimeyi 30 saniyede yazarak tahmin etme hakkı kazanır.</li>
+      <li>Puanlar: Maskeli yakalanırsa diğer herkes +1 · kaçan Maskeli +3 · yakalanıp kelimeyi bilen Maskeli +2.</li>
+      <li>El sayısı oyuncu sayısı kadardır (3 kişide 6) ve herkes eşit sayıda Maskeli olur.</li>
+    </ol></details>
+  </div>`;
+}
+function vLocalSetup() {
+  const L = S.localNames;
+  return `<div class="bar"><button class="link" data-a="home">← Geri</button><span class="sp"></span></div>
+  <h2 class="big">Tek telefon</h2>
+  <p class="mute">Oyuncuları ekleyin (3–8). Gizli adımlarda (kart ve oy) telefon sırayla elden ele geçer, tur akışı ortak ekranda.</p>
+  <div class="row"><input class="in" id="lp" maxlength="14" placeholder="Oyuncu adı"><button class="btn sm" style="flex:0 0 96px" data-a="addp">Ekle</button></div>
+  <div class="chips">${L.map((n, i) => `<button class="chip" data-a="delp" data-v="${i}" aria-label="${esc(n)} sil">${esc(n)} ✕</button>`).join("")}</div>
+  ${S.err ? `<p class="err">${S.err}</p>` : ""}
+  <button class="btn" data-a="lstart" ${L.length < 3 ? "disabled" : ""}>Oyunu başlat (${L.length})</button>`;
+}
+function vBar(G) {
+  const el = G && G.ph !== "lobby" && G.hands ? `El ${Math.min(G.hand + 1, G.hands)}/${G.hands}` : "";
+  const on = S.mode === "local" || S.conn;
+  return `<div class="bar">${S.mode === "online" ? `<span class="dot ${on ? "" : "off"}"></span> Oda <b>${esc(S.code)}</b>` : `<b>Tek telefon</b>`}<span>${el}</span><span class="sp"></span>
+  ${S.exitAsk ? `<button class="link" data-a="exit2" style="color:var(--red)">Eminim, çık</button>` : `<button class="link" data-a="exit">Çık</button>`}</div>`;
+}
+function vLobby() {
+  const ps = peers();
+  const n = new Set(ps.map(p => p.presence.pid)).size;
+  return `<div class="panel center stack"><span class="mute small">Oda kodu</span><div class="serif" style="font-size:56px;letter-spacing:.2em;color:var(--gold)">${esc(S.code)}</div>
+    <div id="qr" class="qr" aria-label="Odaya katılma QR kodu"></div>
+    <div class="row"><button class="btn sm" data-a="share">Linki paylaş</button><button class="btn ghost sm" data-a="copy">${S.copied ? "Kopyalandı ✓" : "Linki kopyala"}</button></div>
+    <p class="small mute" style="margin:0">Arkadaşların QR'ı okutsun ya da linki açsın, oda kodu otomatik gelir.</p></div>
+  <h2 style="font-size:22px">Odadakiler (${n})</h2>
+  <div class="chips">${ps.map(p => `<span class="chip ${p.sameTab ? "me" : ""} ${p.presence.host ? "on" : ""}">${esc(String(p.presence.n || "?").slice(0, 14))}</span>`).join("")}</div>
+  ${S.host ? `${S.err ? `<p class="err">${S.err}</p>` : ""}<button class="btn" data-a="start" ${n < 3 ? "disabled" : ""}>Oyunu başlat</button><p class="small mute center">3–8 kişi. El sayısı oyuncu sayısı kadar, herkes eşit sayıda Maskeli olur.</p>`
+    : `<p class="mute center">Oda kurucusu başlatınca oyun açılacak.</p>`}`;
+}
+function cardHtml(role) {
+  if (!role) return `<p class="mute center">Kartın hazırlanıyor…</p>`;
+  return `<div class="card ${role.mk ? "mk" : ""}" data-hold><div class="back">${MASK}<span class="k hint">Görmek için basılı tut</span></div>
+    <div class="face">${role.mk ? `<span class="w" style="color:var(--red)">Sen<br>Maskelisin</span><span class="k">Kelimeyi bilmiyorsun. Diğerlerini dinle, belli etme!</span>` : `<span class="k">Gizli kelime</span><span class="w">${esc(role.word)}</span>`}</div></div>`;
+}
+function gate(G, actor, key, why) {
+  if (S.gate === actor + "|" + key) return null;
+  return `<div class="stack center" style="padding-top:6vh">${MINI}<p class="mute">${why}</p><h2 class="big">Telefonu ${esc(dat(G.pl.find(p => p.id === actor)?.n))} ver</h2>
+    <button class="btn" data-a="gate" data-v="${esc(actor + "|" + key)}">Ben ${nm(G, actor)}</button></div>`;
+}
+function vReveal(G, I) {
+  const k = ME.hk(G);
+  if (S.mode === "local") {
+    const a = localActor(G); if (!a) return "";
+    return gate(G, a, k, "Kartlar dağıtılıyor") || `<h2 class="center" style="font-size:24px">${nm(G, a)}, kartın</h2>${cardHtml(roleFor(G, a))}
+      <button class="btn" data-a="seen">Gördüm, sıradakine geç</button>`;
+  }
+  const mine = (I[S.pid] || {}).seen === k;
+  return `<h2 class="center" style="font-size:24px">Kartına bak</h2>${cardHtml(roleFor(G, S.pid))}
+    ${mine ? `<p class="center mute">Hazırsın.</p>` : `<button class="btn" data-a="seen">Gördüm</button>`}
+    ${waiting(G, I, x => x.seen === k)}
+    ${S.host ? `<button class="link" data-a="skip">Beklemeden başlat</button>` : ""}`;
+}
+function vClue(G) {
+  const cur = G.order[G.turn];
+  const mine = S.mode === "online" && cur === S.pid;
+  const role = S.mode === "online" ? roleFor(G, S.pid) : null;
+  return `<div class="center stack"><span class="mute">Tur ${G.rnd}/3 · ipucu sırası</span><h2 class="big">${mine ? "Senin sıran" : nm(G, cur)}</h2>
+    <div class="timer"><i data-from="${G.ts}" data-ms="${ME.TURN_MS}"></i></div>
+    <p class="mute" style="margin:0">${mine ? "Kelimeyi çağrıştıran tek kelimeyi sesli söyle." : S.mode === "local" ? `${nm(G, cur)} tek kelimelik ipucunu sesli söylesin.` : "Dinle: kim uyduruyor olabilir?"} <span class="secs" data-left="${G.ts + ME.TURN_MS}"></span></p></div>
+    <button class="btn" data-a="done">Sıradaki ▸</button>
+    <div class="chips">${G.order.map((id, i) => `<span class="chip ${i === G.turn ? "on" : i < G.turn ? "ok" : ""} ${id === S.pid && S.mode === "online" ? "me" : ""}">${nm(G, id)}</span>`).join("")}</div>
+    ${role ? `<details class="panel"><summary>Kartıma tekrar bak</summary>${cardHtml(role)}</details>` : ""}`;
+}
+function vBetween(G, I) {
+  const k = ME.bwKey(G);
+  const head = `<div class="center stack"><span class="mute">Tur ${G.rnd}/3 bitti</span><h2 class="big">Maskeyi şimdi düşürelim mi?</h2>
+    <p class="small mute" style="margin:0">Çoğunluk karara geçmek istemezse <span class="secs" data-left="${G.bt}"></span> içinde yeni tur başlar.</p></div>`;
+  if (S.mode === "local") return head + `<button class="btn" data-a="forcevote">Karara geç</button><button class="btn ghost" data-a="skip">Bir tur daha</button>`;
+  let v = 0, a = 0; G.pl.forEach(p => { const b = (I[p.id] || {}).bw; if (b && b.k === k) { a++; if (b.v === "vote") v++; } });
+  const my = ((I[S.pid] || {}).bw || {}).k === k ? I[S.pid].bw.v : null;
+  return head + `<div class="list"><button class="opt ${my === "vote" ? "on" : ""}" data-a="bw" data-v="vote">Karara geç <span>${my === "vote" ? "✓" : ""}</span></button>
+    <button class="opt ${my === "go" ? "on" : ""}" data-a="bw" data-v="go">Bir tur daha <span>${my === "go" ? "✓" : ""}</span></button></div>
+    <p class="center mute small">Karar isteyen: ${v} · devam: ${a - v}</p>`;
+}
+function vVote(G, I) {
+  const k = ME.voteKey(G);
+  const pick = G.pick;
+  return `<div class="center stack"><span class="mute">Ortak karar</span><h2 class="big">Maskeli kim?</h2>
+    <p class="small mute" style="margin:0">Konuşun, anlaşın. ${S.mode === "online" ? "Biriniz ismi işaretlesin; seçim herkesin ekranında görünür." : "Anlaştığınız kişiyi işaretleyin."}</p></div>
+    <div class="list">${G.pl.map(p => `<button class="opt ${pick === p.id ? "on" : ""}" data-a="pick" data-v="${esc(p.id)}">${esc(p.n)}${p.id === S.pid && S.mode === "online" ? " (sen)" : ""}<span>${pick === p.id ? "✓" : ""}</span></button>`).join("")}</div>
+    ${pick ? `${S.mode === "online" && G.pby ? `<p class="wait">${nm(G, G.pby)} işaretledi</p>` : ""}<button class="btn" data-a="lock">Kararımız: ${nm(G, pick)}</button>` : `<p class="wait">Henüz kimse işaretlenmedi</p>`}`;
+}
+function vGuess(G, I) {
+  const acc = G.acc;
+  const meIsMk = S.mode === "local" ? true : acc === S.pid;
+  if (S.mode === "local") { const gt = gate(G, acc, ME.hk(G), `${nm(G, acc)} yakalandı ve gerçekten Maskeli!`); if (gt) return gt; }
+  const sent = ((I[acc] || {}).guess || {}).k === ME.hk(G);
+  if (meIsMk) return `<div class="center stack"><span class="mute">Yakalandın! Son şansın</span><h2 class="big">Kelime neydi?</h2><span class="serif" style="font-size:34px" data-left="${G.dl}"></span></div>
+    ${sent ? `<p class="center mute">Tahmin gönderildi…</p>` : `<input class="in" id="gx" maxlength="40" placeholder="Tahminini yaz" autocomplete="off" enterkeyhint="send">
+    <button class="btn" data-a="guess">Gönder</button><p class="small mute center">Büyük/küçük harf, Türkçe karakter ve küçük yazım hataları sorun değil.</p>`}`;
+  return `<div class="center stack" style="padding-top:4vh"><span class="mute">Grubun kararı</span><h2 class="big">${nm(G, acc)} yakalandı!</h2><p class="mute">Gerçekten Maskeli. Şimdi kelimeyi tahmin ediyor…</p><span class="serif" style="font-size:34px" data-left="${G.dl}"></span></div>
+    ${S.host ? `<button class="link" data-a="skip">Süreyi bitir</button>` : ""}`;
+}
+function scoreList(G, d) {
+  const rows = G.pl.slice().sort((a, b) => (G.sc[b.id] || 0) - (G.sc[a.id] || 0));
+  return `<div class="panel">${rows.map(p => `<div class="score"><span>${esc(p.n)}${p.id === S.pid && S.mode === "online" ? " (sen)" : ""}</span><span>${d && d[p.id] ? `<span class="d">+${d[p.id]}</span> ` : ""}${G.sc[p.id] || 0}</span></div>`).join("")}</div>`;
+}
+function manage(G) {
+  if (!S.host || G.pl.length <= 3) return "";
+  const on = onlineIds();
+  return `<details class="panel"><summary>Oyuncuları yönet</summary>${G.pl.filter(p => p.id !== S.pid).map(p => `<div class="mgr"><span>${esc(p.n)}${S.mode === "online" && !on.has(p.id) ? ` <span class="mute small">(bağlantısı yok)</span>` : ""}</span><button class="link" data-a="rm" data-v="${esc(p.id)}">Çıkar</button></div>`).join("")}<p class="small mute">Çıkarılan oyuncunun Maskeli sırası kalmadıysa el sayısı bir azalır.</p></details>`;
+}
+function vResult(G) {
+  const R = G.res;
+  const title = !R.caught ? "Maskeli kaçtı!" : R.ok ? "Yakalandı ama kelimeyi bildi!" : "Maskeli yakalandı!";
+  const last = G.hand + 1 >= G.hands;
+  return `<div class="center stack"><span class="mute">El sonucu</span><h2 class="big">${title}</h2></div>
+  <div class="panel center stack"><div><span class="mute small">Gizli kelime</span><div class="serif" style="font-size:32px">${esc(R.w)}</div></div>
+    <div><span class="mute small">Maskeli</span><div class="serif" style="font-size:26px;color:var(--red)">${nm(G, R.mk)}</div></div>
+    ${R.caught ? `<div class="small mute">Grubun seçimi doğruydu. Tahmini: <b style="color:var(--ink)">${R.gx ? esc(R.gx) : "—"}</b> ${R.ok ? "✓" : "✗"}</div>` : R.acc ? `<div class="small mute">Grubun seçimi: <b style="color:var(--ink)">${nm(G, R.acc)}</b> ✗</div>` : `<div class="small mute">Grup kimseyi seçmedi.</div>`}</div>
+  ${scoreList(G, R.d)}
+  ${S.host ? `${R.caught && !R.ok && R.gx ? `<button class="btn ghost sm" data-a="accept">Tahmini doğru say</button>` : ""}<button class="btn" data-a="next">${last ? "Final skorları" : "Sonraki el"}</button>${manage(G)}` : `<p class="center mute">Kurucu sonraki eli başlatacak.</p>`}`;
+}
+function vFinal(G) {
+  const rows = G.pl.slice().sort((a, b) => (G.sc[b.id] || 0) - (G.sc[a.id] || 0));
+  const top = G.sc[rows[0].id] || 0, winners = rows.filter(p => (G.sc[p.id] || 0) === top);
+  return `<section class="hero">${MASK}<span class="trophy">Gecenin Maskesi</span><h1 style="font-size:40px">${winners.map(p => esc(p.n)).join(" & ")}</h1><p>${top} puan</p></section>
+  ${scoreList(G)}
+  ${S.host ? `<button class="btn" data-a="restart">Yeni oyun</button>${manage(G)}` : `<p class="center mute">Kurucu yeni oyun başlatabilir.</p>`}`;
+}
+function vGame() {
+  const G = curG();
+  if (!G) return vBar(null) + `<div class="center stack" style="padding-top:10vh">${MINI}<p class="mute">${S.room ? "Oda kurucusu bekleniyor… Kod doğru mu? Kurucu sayfayı açık tutmalı." : "Odaya bağlanılıyor…"}</p></div>`;
+  if (G.ph === "lobby") return vBar(G) + (S.host || hostPeer() ? vLobby() : `<div class="center stack" style="padding-top:10vh">${MINI}<p class="mute">Oda kurucusu bekleniyor…</p></div>`);
+  const I = inputs();
+  if (S.mode === "online" && !G.pl.some(p => p.id === S.pid)) return vBar(G) + `<div class="panel center">Oyun sürüyor. Bu el bitince kurucu seni oyuna ekleyecek.</div>${scoreList(G)}`;
+  let banner = "";
+  if (S.mode === "online" && !S.host && !hostPeer()) {
+    banner = G.bk && G.ph !== "final" ? `<p class="panel small center err">Kurucunun bağlantısı koptu. 10 saniye içinde dönmezse ${G.bk === S.pid ? "oyunu sen devralacaksın" : nm(G, G.bk) + " oyunu devralacak"}.</p>`
+      : `<p class="panel small center err">Kurucunun bağlantısı koptu, bekleniyor…</p>`;
+  }
+  const body = { reveal: vReveal, clue: vClue, between: vBetween, vote: vVote, guess: vGuess, result: vResult, final: vFinal }[G.ph]?.(G, I) || "";
+  return vBar(G) + banner + body;
+}
+function render() {
+  let html;
+  if (S.mode === "home") html = vHome();
+  else if (S.mode === "localsetup") html = vLocalSetup();
+  else html = vGame();
+  if (html === lastHtml) return;
+  const keep = {}; app.querySelectorAll("input").forEach(i => { keep[i.id] = [i.value, document.activeElement === i]; });
+  app.innerHTML = html; lastHtml = html;
+  Object.entries(keep).forEach(([id, [v, f]]) => { const i = document.getElementById(id); if (i && v) i.value = v; if (i && f) i.focus(); });
+  tick(); drawQr();
+}
+
+/* ---------- eylemler ---------- */
+const joinUrl = () => location.origin + location.pathname + "#" + S.code.toLowerCase();
+function drawQr() {
+  const el = document.getElementById("qr");
+  if (!el || el.childElementCount || !window.QRCode) return;
+  try { new QRCode(el, { text: joinUrl(), width: 168, height: 168, colorDark: "#1c0b22", colorLight: "#f6ead7", correctLevel: QRCode.CorrectLevel.M }); } catch (e) {}
+}
+const val = id => (document.getElementById(id)?.value || "").trim();
+async function act(a, v) {
+  const G = curG();
+  const local = S.mode === "local";
+  switch (a) {
+    case "create": {
+      const n = val("nm"); if (!n) { S.err = "Önce adını yaz."; return render(); }
+      S.name = n.slice(0, 14); S.pid = newId(); S.my = {}; S.G = ME.newGame([], rand); S.H = {}; lastHxSig = "";
+      return enterRoom(newCode(), true);
+    }
+    case "join": {
+      const n = val("nm"), c = val("cd").toUpperCase().replace(/[^A-Z]/g, "");
+      if (!n) { S.err = "Önce adını yaz."; return render(); }
+      if (c.length !== 4) { S.err = "4 harfli oda kodunu yaz."; return render(); }
+      const sv = load(), same = sv.code === c && sv.pid && sv.name === n.slice(0, 14);
+      S.name = n.slice(0, 14); S.pid = same ? sv.pid : newId(); S.my = same ? (sv.my || {}) : {}; S.G = null; S.H = null; S.lastG = same ? sv.lastG : null;
+      return enterRoom(c, false);
+    }
+    case "resume": {
+      const sv = load();
+      Object.assign(S, { name: sv.name, pid: sv.pid, my: sv.my || {}, G: sv.G, H: sv.H, lastG: sv.lastG || null }); lastHxSig = "";
+      return enterRoom(sv.code, !!(sv.host && sv.G));
+    }
+    case "home": S.mode = "home"; S.err = ""; return render();
+    case "localsetup": S.mode = "localsetup"; S.err = ""; S.name = val("nm") || S.name; if (!S.localNames.length && S.name) S.localNames = [S.name]; return render();
+    case "addp": {
+      const n = val("lp").slice(0, 14);
+      if (!n) return;
+      if (S.localNames.length >= 8) { S.err = "En fazla 8 oyuncu."; return render(); }
+      if (S.localNames.includes(n)) { S.err = "Bu isim zaten var."; return render(); }
+      S.err = ""; S.localNames.push(n); lastHtml = ""; render(); const lp = document.getElementById("lp"); lp.value = ""; lp.focus(); return;
+    }
+    case "delp": S.localNames.splice(+v, 1); return render();
+    case "lstart": {
+      const pl = S.localNames.map(n => ({ id: newId(), n }));
+      Object.assign(S, { mode: "local", host: true, G: ME.newGame(pl, rand), H: {}, LI: {}, gate: null, err: "" });
+      ME.newHand(S.G, S.H, rand, Date.now()); return render();
+    }
+    case "copy": try { await navigator.clipboard.writeText(joinUrl()); S.copied = true; render(); setTimeout(() => { S.copied = false; render(); }, 2000); } catch (e) {} return;
+    case "share": try { if (navigator.share) await navigator.share({ title: "Maske", text: "Maske odasına gel! Kod: " + S.code, url: joinUrl() }); else return act("copy"); } catch (e) {} return;
+    case "start": {
+      const seen = new Set(), pl = [];
+      [{ presence: { pid: S.pid, n: S.name } }].concat(peers().filter(p => !p.sameTab)).forEach(p => {
+        const id = p.presence.pid; if (!seen.has(id) && pl.length < 8) { seen.add(id); pl.push({ id, n: String(p.presence.n || "Oyuncu").slice(0, 14) }); }
+      });
+      if (pl.length < 3) { S.err = "En az 3 oyuncu gerekli."; return render(); }
+      S.err = ""; S.G = ME.newGame(pl, rand); S.H = {}; lastHxSig = ""; ME.newHand(S.G, S.H, rand, Date.now()); return commit();
+    }
+    case "seen": return setIn(local ? localActor(G) : S.pid, { seen: ME.hk(G) });
+    case "done": vibrate(15); return setIn(local ? G.order[G.turn] : S.pid, { done: ME.doneKey(G) });
+    case "bw": return setIn(S.pid, { bw: { k: ME.bwKey(G), v } });
+    case "pick": vibrate(10); return setIn(local ? "_" : S.pid, { pick: { k: ME.voteKey(G), t: v, n: (G.pt || 0) + 1 } });
+    case "lock": if (!G.pick) return; return setIn(local ? "_" : S.pid, { lock: { k: ME.voteKey(G), t: G.pick } });
+    case "guess": {
+      const x = val("gx"); if (!x) return;
+      return setIn(local ? G.acc : S.pid, { guess: { k: ME.hk(G), x: x.slice(0, 40) } });
+    }
+    case "gate": S.gate = v; return render();
+    case "skip": if (S.host && ME.skip(S.G, S.H, inputs(), Date.now())) { ME.step(S.G, S.H, inputs(), Date.now()); commit(); } return;
+    case "forcevote": if (S.host && ME.forceVote(S.G)) commit(); return;
+    case "accept": if (S.host && ME.acceptGuess(S.G)) commit(); return;
+    case "rm": if (S.host && ME.removePlayer(S.G, S.H, v)) commit(); return;
+    case "next": if (S.host) { mergeNew(); S.gate = null; if (ME.next(S.G, S.H, rand, Date.now())) commit(); } return;
+    case "restart": if (S.host) { mergeNew(); S.gate = null; if (local) S.LI = {}; ME.restart(S.G, S.H, rand, Date.now()); commit(); } return;
+    case "exit": S.exitAsk = true; render(); setTimeout(() => { S.exitAsk = false; render(); }, 4000); return;
+    case "exit2": return leaveRoom();
+  }
+}
+app.addEventListener("click", e => { const b = e.target.closest("[data-a]"); if (b && !b.disabled) act(b.dataset.a, b.dataset.v); });
+app.addEventListener("keydown", e => {
+  if (e.key !== "Enter") return;
+  if (e.target.id === "gx") act("guess"); else if (e.target.id === "lp") act("addp"); else if (e.target.id === "cd") act("join");
+});
+app.addEventListener("input", e => { if (e.target.id === "cd") e.target.value = e.target.value.toUpperCase().replace(/[^A-Z]/g, "").slice(0, 4); if (e.target.id === "nm") S.name = e.target.value.trim().slice(0, 14); });
+/* basılı tutarak kartı göster */
+const close = () => app.querySelectorAll(".card.open").forEach(c => c.classList.remove("open"));
+app.addEventListener("pointerdown", e => { const c = e.target.closest("[data-hold]"); if (c) { c.classList.add("open"); vibrate(25); try { c.setPointerCapture(e.pointerId); } catch (x) {} } });
+["pointerup", "pointercancel"].forEach(t => app.addEventListener(t, close));
+app.addEventListener("contextmenu", e => { if (e.target.closest("[data-hold]")) e.preventDefault(); });
+document.addEventListener("visibilitychange", close);
+
+/* ---------- saat ---------- */
+function tick() {
+  const now = Date.now();
+  app.querySelectorAll("[data-left]").forEach(el => { el.textContent = Math.max(0, Math.ceil((+el.dataset.left - now) / 1000)) + " sn"; });
+  app.querySelectorAll("[data-from]").forEach(el => { el.style.width = Math.max(0, 100 - (now - +el.dataset.from) / +el.dataset.ms * 100) + "%"; });
+}
+setInterval(() => { tick(); watchHost(); if (S.host && S.G) hostStep(); if (S.mode === "online" && !S.host) render(); }, 500);
+
+/* ---------- açılış ---------- */
+render();
+(async () => {
+  try { roomApi = window.MaskeRoom ? await MaskeRoom.init() : null; } catch (e) { roomApi = null; }
+  roomState = roomApi ? "ok" : "none";
+  const sv = load(), h = (location.hash || "").slice(1).toUpperCase();
+  if (roomApi && sv.code && sv.pid && h === sv.code && Date.now() - (sv.t || 0) < 6 * 3600e3 && S.mode === "home") return act("resume");
+  lastHtml = ""; render();
+})();
+}
+</script>
+</body>
+</html>
